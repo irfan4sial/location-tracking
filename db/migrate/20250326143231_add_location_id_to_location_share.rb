@@ -1,0 +1,5 @@
+class AddLocationIdToLocationShare < ActiveRecord::Migration[8.0]
+  def change
+    add_column :location_shares, :location_id, :integer
+  end
+end

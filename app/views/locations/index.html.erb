@@ -1,0 +1,29 @@
+<p style="color: green"><%= notice %></p>
+
+<% content_for :title, "Locations" %>
+
+<h1>Locations</h1>
+
+<div id="locations">
+  <% @locations.each do |location| %>
+    <div style="display: flex">
+      <%= render location %>
+      <p>
+        <%= link_to "Show this location", location %>
+        <%= link_to "Delete this location", location,  data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' } %>
+      </p>
+    </div>
+  <% end %>
+</div>
+
+<%= link_to "Add New location", new_location_path %>
+
+<% if @shared_location %>
+  <%= link_to "Shared With Me", live_location_locations_path(user_id: @shared_location.shared_with_id) %>
+<% end %>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // I will add websocket subscriptions here
+    });
+</script>

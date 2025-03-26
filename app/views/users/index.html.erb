@@ -1,0 +1,12 @@
+<h1>Users</h1>
+
+<% @users.each do |user| %>
+  <div style="display: flex">
+    <p>
+      <%= user.first_name %> --
+      <%= user.last_name %> --
+      <%= user.username %> --
+      <%= user.email %>
+    </p>
+  </div>
+<% end %>

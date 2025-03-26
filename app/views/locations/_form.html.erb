@@ -1,0 +1,86 @@
+<%= form_with(model: location) do |form| %>
+  <% if location.errors.any? %>
+    <div style="color: red">
+      <h2><%= pluralize(location.errors.count, "error") %> prohibited this location from being saved:</h2>
+
+      <ul>
+        <% location.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :latitude, style: "display: block" %>
+    <%= form.text_field :latitude %>
+  </div>
+
+  <div>
+    <%= form.label :longitude, style: "display: block" %>
+    <%= form.text_field :longitude %>
+  </div>
+
+  <div>
+    <%= form.submit %>
+  </div>
+<% end %>
+
+<div id="map" style="height: 400px; width: 100%"></div>
+
+<script>
+    function initMap() {
+        navigator.permissions.query({ name: "geolocation" }).then(result => console.log(result.state));
+
+        console.log("Initializing map...");
+
+        // Default location (center map here initially)
+        let defaultLocation = { lat: 0, lng: 0 };
+
+        // Create map
+        let map = new google.maps.Map(document.getElementById("map"), {
+            zoom: 10,
+            center: defaultLocation
+        });
+
+        // Add default marker
+        let marker = new google.maps.Marker({
+            position: defaultLocation,
+            map: map,
+            title: "Waiting for location..."
+        });
+
+        // Check if geolocation is supported
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                function (position) {
+                    console.log("Position received:", position);
+
+                    let userLocation = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude
+                    };
+
+                    // Update hidden form fields
+                    document.getElementById('location_latitude').value = userLocation.lat;
+                    document.getElementById('location_longitude').value = userLocation.lng;
+
+                    // Update map center and marker position
+                    map.setCenter(userLocation);
+                    marker.setPosition(userLocation);
+                    marker.setTitle("Your Location");
+                },
+                function (error) {
+                    console.error("Geolocation failed:", error);
+                    alert("Failed to get location. Please enable location access.");
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        } else {
+            alert("Geolocation is not supported by your browser.");
+        }
+    }
+
+</script>
+
+<script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyA766dHgQaytBIbs6TXwK9Da-GS6f59jps&callback=initMap"></script>

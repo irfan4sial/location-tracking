@@ -1,0 +1,71 @@
+<p style="color: green"><%= notice %></p>
+
+<h1>Display Map for location:</h1>
+
+<p>Latitude: <%= @location.latitude %></p>
+<p>Longitude: <%= @location.longitude %></p>
+
+<% if !@location.location_shares.present? %>
+  <%= form_tag share_location_location_shares_path, method: :post do %>
+    <div class="form-group">
+      <%= hidden_field_tag :location_id, @location.id if @location %>
+      <label for="shared_with_id">Select User to Share Location With:</label>
+      <%= select_tag "shared_with_id", options_from_collection_for_select(get_shared_users, "id", "username"), class: "form-control" %>
+    </div>
+    <%= submit_tag "Share Location", class: "btn btn-primary" %>
+  <% end %>
+<% else %>
+  <%= link_to "Stop Location", stop_location_location_shares_path(id: @location.id, shared_with_id: @location&.location_shares&.first&.shared_with_id)%>
+<% end %>
+<br /> <br />
+<hr />
+<br /> <br />
+<div id="map" style="height: 400px; width: 100%"></div>
+
+<div>
+  <%= link_to "Edit this location", edit_location_path(@location) %> |
+  <%= link_to "Back to locations", locations_path %>
+
+  <%= button_to "Destroy this location", @location, method: :delete %>
+</div>
+
+<script>
+    function initMap() {
+        navigator.permissions.query({ name: "geolocation" }).then(result => console.log(result.state));
+        let defaultLocation = { lat: 0, lng: 0 };
+        let map = new google.maps.Map(document.getElementById("map"), {
+            zoom: 10,
+            center: defaultLocation
+        });
+        let marker = new google.maps.Marker({
+            position: defaultLocation,
+            map: map,
+            title: "Waiting for location..."
+        });
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                function (position) {
+                    let userLocation = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude
+                    };
+                    document.getElementById('location_latitude').value = userLocation.lat;
+                    document.getElementById('location_longitude').value = userLocation.lng;
+                    map.setCenter(userLocation);
+                    marker.setPosition(userLocation);
+                    marker.setTitle("Your Location");
+                },
+                function (error) {
+                    console.error("Geolocation failed:", error);
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        } else {
+            console.error("Geolocation is not supported by your browser.");
+        }
+    }
+
+</script>
+
+<script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyA766dHgQaytBIbs6TXwK9Da-GS6f59jps&callback=initMap"></script>
+

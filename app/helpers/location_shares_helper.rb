@@ -1,0 +1,2 @@
+module LocationSharesHelper
+end
